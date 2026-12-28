@@ -32,15 +32,15 @@ const Net = (() => {
   // Écoute un canal et se reconnecte tout seul. status(true/false) dit si la liaison tient.
   // La liaison est testée toutes les 8 s : sans réponse en 4 s, elle est refaite, même si elle semble encore ouverte.
   function listen(topic, onMsg, status) {
-    let ws = null, ref = 0, dead = false, ok = false, wait = 400, debut = 0, ping = 0, pong = 0, reprise = 0;
+    let ws = null, ref = 0, dead = false, ok = false, wait = 400, debut = 0, ping = 0, pong = 0, reprise = 0, battu = 0;
     const dit = x => { if (x !== ok) { ok = x; status(x); } };
     const tx = (t, event, payload) => { try { ws.readyState === 1 && ws.send(JSON.stringify({ topic: t, event, payload, ref: String(++ref), join_ref: '1' })); } catch (e) {} };
     const lache = () => { const v = ws; ws = null; if (v) { v.onopen = v.onmessage = v.onclose = v.onerror = null; try { v.close(); } catch (e) {} } };
     const casse = () => { lache(); dit(false); if (!dead) { reprise = Date.now() + wait; wait = Math.min(5000, wait * 1.7); } };
-    const teste = () => { ping = Date.now(); tx('phoenix', 'heartbeat', {}); };
+    const teste = () => { ping = battu = Date.now(); tx('phoenix', 'heartbeat', {}); };
     const open = () => {
       if (dead) return;
-      lache(); reprise = 0; debut = Date.now(); ping = 0; pong = debut;
+      lache(); reprise = 0; debut = Date.now(); ping = 0; pong = battu = debut;
       let me; try { me = ws = new WebSocket(`wss://${HOST}/realtime/v1/websocket?apikey=${KEY}&vsn=1.0.0`); } catch (e) { return casse(); }
       me.onopen = () => tx('realtime:' + topic, 'phx_join', { config: { broadcast: { self: false, ack: false }, presence: { key: '' }, private: false } });
       me.onmessage = e => {
@@ -59,7 +59,7 @@ const Net = (() => {
       if (!ws) { if (t >= reprise) open(); }
       else if (!ok) { if (t - debut > 7000) casse(); }
       else if (ping) { if (t - ping > 4000) { wait = 400; dit(false); open(); } }
-      else if (t - pong > 8000) teste();
+      else if (t - pong > 8000 || t - battu > 10000) teste(); // le serveur coupe après 60 s sans signe de notre part
     };
     const fin = tic(veiller);
     // Au réveil ou au changement de réseau : on teste tout de suite, sans attendre.
