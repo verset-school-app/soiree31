@@ -14,3 +14,4 @@ input{font:800 38px Ale,sans-serif;text-align:center;text-transform:uppercase;le
 .sens{display:grid;gap:14px}.sens>p{font-size:20px;line-height:1.3}.sens blockquote{margin:0;background:var(--ivoire);color:var(--nuit);border-left:7px solid var(--or);border-radius:6px;padding:14px 16px;text-align:left;font-size:20px;line-height:1.3}.sens cite{display:block;font-style:normal;font-weight:800;margin-top:6px;color:#7a4f06}
 
 #num{font-size:44px;letter-spacing:.06em}#num:disabled{opacity:.6}.suite{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:8px;text-align:left}.suite li{counter-increment:s;background:#132b7a;border-radius:10px;padding:10px 14px;font-size:20px}.suite li::before{content:counter(s);color:var(--or);font-weight:800;margin-right:12px}
+.enf{background:var(--or);color:#1c1503;border-radius:12px;padding:12px 14px;font-size:18px;line-height:1.3}.enf b{display:block;font-size:24px}
