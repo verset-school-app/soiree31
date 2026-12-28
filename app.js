@@ -11,6 +11,7 @@ micro:{n:'Buzzer',k:'buzz',s:15,d:'La première table à buzzer répond',m:'Au m
 qui:{n:'Qui suis-je ?',k:'buzz',s:15,d:'Quatre indices, de plus en plus faciles',m:'Au micro'},
 nombre:{n:'Le juste nombre',k:'num',s:30,d:'La table la plus proche gagne',m:'Au téléphone'},
 ordre:{n:"Dans l'ordre",k:'ord',s:40,d:'Remettez quatre étapes dans le bon ordre',m:'Au téléphone'},
+culture:{n:'Culture générale',k:'qcm',s:20,d:'Géographie, histoire, sciences, sport, arts…',m:'Au téléphone'},
 blind:{n:'Blind test',k:'buzz',neu:1,s:0,d:'Lancez votre musique, la première table buzze',m:'Au micro'},
 libreb:{n:'Buzzer libre',k:'buzz',neu:1,s:0,d:'Posez vos propres questions au micro',m:'Au micro'},
 maj:{n:'La majorité',k:'qcm',neu:1,s:15,d:'Choisissez comme la salle pour gagner',m:'Au téléphone'},
@@ -18,7 +19,7 @@ salle:{n:'Jeux de salle',k:'salle',neu:1,s:0,d:'Des petits jeux tout prêts, à 
 libre:{n:'Jeu libre',k:'salle',neu:1,s:0,d:'Votre jeu, avec chrono et points',m:'À table'},
 mime:{n:"Dos à l'écran",k:'trouve',s:45,d:'La table mime, le joueur devine',m:'À table'},
 defi:{n:'Défis',k:'defi',s:60,d:'Une table tirée au sort relève le défi',m:'À table'}};
-const FAM=[['Avec la Bible',['quiz','vf','emo','verset','micro','qui','nombre','ordre']],['Pour toute la salle',['blind','libreb','maj','salle','libre','mime','defi']]],PTS=[1,5,10,20],DUR=[0,30,60,120,180,300],LAR=[10,5,3];
+const FAM=[['Avec la Bible',['quiz','vf','emo','verset','micro','qui','nombre','ordre']],['Pour toute la salle',['culture','blind','libreb','maj','salle','libre','mime','defi']]],PTS=[1,5,10,20],DUR=[0,30,60,120,180,300],LAR=[10,5,3];
 const NIV=['Progressif','Facile','Moyen','Difficile'],BONUS=[5,3,1],EQ=['Joie','Paix','Foi','Espérance','Amour'],RAMPE=[1,1,2,2,3,2,3,3];
 let N=typeof Net!=='undefined'?Net:null;const lettres=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[rnd(24)]).join('');
 let S={v:'accueil',g:null,tel:true,ppl:225,per:10,t:[],own:{},code:lettres(),ser:'essai',pw:'',done:{essai:[],soir:[]},th:[],niv:0,bonus:true,snd:true,hist:[],goal:0,gift:'Un chant choisi par les enfants',tire:[],rc:'',lib:10,dur:60,lnom:'',man:{},enf:false};
@@ -43,7 +44,7 @@ const c=liste(S.g).length-reste(S.g).length,v=RAMPE[c]??(c%2?3:2),m=Math.min(...
 const id=()=>now().toString(36)+rnd(99);
 function preparer(){const x=S.g?tirer():null;sel.clear();
 R={g:S.g,ph:x?'cache':'vide',x,id:id(),ans:{},buzz:[],out:[],first:null,i:1,pick:null,el:0,num:sansFin(S.g)?(S.man[S.g]||0)+1:liste(S.g||'quiz').length-reste(S.g||'quiz').length+1,ser:S.ser,enf:S.enf};if(!x)return;
-if(S.g==='quiz'){R.o=mix(x.o);R.ok=R.o.indexOf(x.o[0])}
+if(S.g==='quiz'||S.g==='culture'){R.o=mix(x.o);R.ok=R.o.indexOf(x.o[0])}
 else if(S.g==='maj')R.o=x.o;
 else if(S.g==='ordre'){do R.o=mix(x.o);while(R.o.every((o,i)=>o===x.o[i]))}
 else if(S.g==='vf'){R.o=['Vrai','Faux'];R.ok=x.b?0:1}
@@ -73,9 +74,9 @@ case 'go':if(S.g==='qui'&&R.i<4){R.ph='stop';indice()}else{fermer();if(muet()&&S
 case 'stop':if(aLaMain()){R.res=Object.fromEntries([...sel].map(i=>[i,points()]));if(sel.size){gain(R.res);accord()}sel.clear();finir()}
 else if(k==='defi'){R.res={[R.pick]:points()};gain(R.res);R.bon=true;finir();accord()}else{corriger();finir();son(988,.5)}break;
 case 'premier':gain({[R.first]:points()});R.res={[R.first]:points()};R.bon=true;finir();accord();break;
-case 'fin':if(R.x.v)R.ph='sens';else preparer();break;
+case 'fin':if(R.x.e)R.ph='sens';else preparer();break;
 case 'sens':preparer();break}}
-const suite=()=>{if(R.ph==='fin')preparer()},rep=x=>neu()?'':S.g==='ordre'?x.o.join(', '):S.g==='quiz'?x.o[0]:S.g==='vf'?(x.b?'Vrai':'Faux'):x.a||'';
+const suite=()=>{if(R.ph==='fin')preparer()},rep=x=>neu()?'':S.g==='ordre'?x.o.join(', '):S.g==='quiz'||S.g==='culture'?x.o[0]:S.g==='vf'?(x.b?'Vrai':'Faux'):x.a||'';
 const repT=x=>S.g==='nombre'?`${x.a.toLocaleString('fr-FR')}\u00a0${x.u}`:rep(x),aff=()=>S.g==='maj'&&S.tel?R.ok===9?'Égalité parfaite':R.x.o[R.ok]:repT(R.x);
 /* fin de manche où l'animateur désigne lui-même les tables gagnantes */
 const aLaMain=()=>K()==='trouve'||K()==='salle'||muet();
@@ -120,7 +121,7 @@ const secret=()=>Array.from(crypto.getRandomValues(new Uint8Array(20)),x=>'abcde
 const rcOn=()=>now()-rcVu<16000,rcLien=()=>new URL('animateur.html#'+S.rc,location.href.split('#')[0]).href;
 function etatA(){const x=R.x,k=K(),e={n:now(),v:$('ouv').classList.contains('fin')?S.v:'ouverture',tel:S.tel,ser:S.ser,niv:S.niv,enf:S.enf,on:demo?S.t.length:enLigne(),demo,t:S.t.map(t=>[t.n,t.s]),h:S.hist.length,avis,mi,ph:R.ph,id:R.id,cle:R.id+R.ph+(R.first??''),j:Object.entries(G).map(([k,g])=>[k,g.n,sansFin(k)?-1:reste(k,niveau()).length]),fam:FAM,un:unite(1)};
 if(S.g&&x){Object.assign(e,{g:G[S.g].n,gk:S.g,k,lv:x.n,pt:points(),b:actions(),num:R.num,r:x.r||'',nt:x.t||'',neu:neu(),lib:S.lib,ru:x.ru||'',lnom:S.lnom,dur:S.dur});
-e.q=S.g==='qui'?'':x.q;e.rep=repT(x);if(x.v)e.ex=[x.e,x.v,x.vr];if(R.o&&S.g!=='vf')e.o=R.o.map((o,i)=>[o,R.ok===9||i===R.ok]);if(R.ph==='fin'&&aLaMain())e.gag=Object.keys(R.res||{}).map(i=>S.t[i]?.n);if(S.g==='qui')e.i=x.i.map((t,i)=>[t,i<R.i&&R.ph!=='cache']);
+e.q=S.g==='qui'?'':x.q;e.rep=repT(x);if(x.e)e.ex=[x.e,x.v,x.vr];if(R.o&&S.g!=='vf')e.o=R.o.map((o,i)=>[o,R.ok===9||i===R.ok]);if(R.ph==='fin'&&aLaMain())e.gag=Object.keys(R.res||{}).map(i=>S.t[i]?.n);if(S.g==='qui')e.i=x.i.map((t,i)=>[t,i<R.i&&R.ph!=='cache']);
 e.nb=['qcm','num','ord'].includes(k)?Object.keys(R.ans).length:R.buzz.length;e.f=R.first!=null?S.t[R.first]?.n:'';e.file=R.ph==='premier'?R.buzz.slice(1,4).map(b=>S.t[b.i]?.n):[];e.pick=R.pick!=null?S.t[R.pick]?.n:'';
 if(R.ph==='lire')e.l=R.at-now();if(R.ph==='go'&&isFinite(R.fin))e.l=R.fin-now();if(R.ph==='fin'&&R.res&&['qcm','ord'].includes(k))e.ok=Object.keys(R.res).length;if(choisir())e.sel=[...sel]}return e}
 function pousserA(ms=30){if(!N||!S.rc||!rcVu)return;const f=()=>{clearTimeout(rcT);rcT=0;rcEnvoi=now();N.send('traversee-'+S.rc+'-d',etatA(),2)};if(document.hidden)return f();if(!rcT)rcT=setTimeout(f,ms)}
@@ -156,11 +157,11 @@ const gg=Object.keys(R.res||{}),bravo=()=>gg.length?`<p class="rep ${gg.length>3
 if(muet())return p==='cache'?c(G[S.g].n,`<p>${S.g==='blind'?`Extrait ${R.num}`:`Manche ${R.num}`}</p>${inf}`):p==='premier'?'':f?bravo():c(p==='lire'?'Prêts ?':p==='stop'?'Qui a trouvé ?':S.g==='blind'?'Écoutez bien…':'À vos buzzers !');
 if(K()==='salle'){const h=S.g==='libre'?S.lnom||'Jeu libre':x.q;return f?`<p class="nt">${esc(h)}</p>${bravo()}`:p==='stop'?`<h1 class="scr" style="font-size:clamp(34px,calc(var(--u)*5.4),90px)">${esc(h)}</h1>`:c(esc(h),`${x.ru?`<p>${esc(x.ru)}</p>`:''}${S.g==='libre'&&p==='cache'?`<input id="lnom" maxlength="40" placeholder="Nom de votre jeu" aria-label="Nom de votre jeu" value="${esc(S.lnom)}">`:''}${p==='cache'?inf:''}`)}
 if(p==='cache')return S.g==='mime'?c("Dos à l'écran !",`<p>Un joueur par table se retourne. Les autres miment, sans parler.</p>${inf}`):S.g==='defi'?c('Qui relève le défi ?',inf):c(S.g==='qui'?`Personnage ${R.num}`:`Question ${R.num}`,`${x.c?`<p class="doux">${x.c}</p>`:''}${inf}`);
-if(p==='sens')return `<div class="sens">${S.g==='verset'?'':`${S.g==='qui'?'':`<p class="${S.g==='emo'?'emo':'qs'}">${esc(x.q)}</p>`}<p class="rep ${repT(x).length>50?'long':''}">${esc(repT(x))}</p>`}<p class="exp">${esc(x.e)}</p><blockquote class="${x.v.length>(S.g==="emo"?130:170)?'long':''}"><p>« ${esc(x.v)} »</p><cite>${esc(x.vr)}</cite></blockquote></div>`;
+if(p==='sens')return `<div class="sens ${x.v?'':'seul'}">${S.g==='verset'?'':`${S.g==='qui'?'':`<p class="${S.g==='emo'?'emo':'qs'}">${esc(x.q)}</p>`}<p class="rep ${repT(x).length>50?'long':''}">${esc(repT(x))}</p>`}<p class="exp">${esc(x.e)}</p>${x.v?`<blockquote class="${x.v.length>(S.g==="emo"?130:170)?'long':''}"><p>« ${esc(x.v)} »</p><cite>${esc(x.vr)}</cite></blockquote>`:''}</div>`;
 if(S.g==='nombre')return `<h1 class="q">${esc(x.q)}</h1>${f?`<p class="rep">${repT(x)}</p>${note()}`:''}`;
 if(S.g==='ordre')return `<h1 class="q">${esc(x.q)}</h1>${f?`<div class="opts">${x.o.map((o,i)=>`<div class="opt c${R.o.indexOf(o)}"><b>${i+1}</b><span>${esc(o)}</span></div>`).join('')}</div>${note()}`:opts()}`;
 if(S.g==='maj')return `<h1 class="q">${esc(x.q)}</h1>${opts()}`;
-if(S.g==='quiz'||S.g==='vf')return `<h1 class="q">${esc(x.q)}</h1>${opts()}${f?note():''}`;
+if(S.g==='quiz'||S.g==='culture'||S.g==='vf')return `<h1 class="q">${esc(x.q)}</h1>${opts()}${f?note():''}`;
 if(S.g==='emo')return `<div class="emo" role="img" aria-label="Énigme en emojis">${x.q}</div>${opts()}${f?note():''}`;
 if(S.g==='verset')return `<h1 class="q">${esc(x.q)}</h1>${opts()}${f?note():''}`;
 if(S.g==='micro')return `<h1 class="q">${esc(x.q)}</h1>${f?`<p class="rep ${x.a.length>60?'long':''}">${esc(x.a)}</p>${note()}`:''}`;
@@ -186,10 +187,10 @@ function jeu(){if(R.ph==='vide')return `<div class="sc"><div class="cadre"><p cl
 const x=R.x,cartes=choisir();
 return `<div class="tete"><span><b>${G[S.g].n}</b>${R.ph==='cache'?'':neu()?` ${pp(points())}`:` ${NIV[x.n].toLowerCase()}, ${pp(points())}`}${R.enf&&R.ph!=='cache'?' <em class="enfp">Aux enfants de jouer !</em>':''}</span><span class="chr" id="chr" style="flex:none"></span></div><div class="bar" id="bar"><div></div></div><div class="sc">${scene()}${reglNeutre()}</div><div id="live" aria-live="polite">${directHtml()}</div>${cartes?`<div class="eq"><p class="lead">${K()==='trouve'?'Qui a trouvé ?':aLaMain()?`Qui a gagné ? Touchez la ${unite(1)} gagnante, ou plusieurs.`:S.g==='nombre'?'Qui est le plus proche ?':S.g==='maj'?'Qui est dans la majorité ?':'Qui a la bonne réponse ?'}</p>${grille()}</div>`:''}`}
 function actions(){const p=R.ph,k=K();if(p==='vide'||!R.x)return {};
-let m={cache:{trouve:'Afficher le mot',salle:'Lancer le jeu',defi:`Tirer une ${unite(1)}`}[k]||(S.g==='qui'?'Premier indice':muet()?'Ouvrir le buzzer':'Afficher la question'),pret:'Lancer le chrono',lire:'Ouvrir maintenant',go:S.g==='qui'&&R.i<4?'Indice suivant':muet()&&S.tel?'Personne ne trouve':k==='salle'?'Terminer':'Arrêter',stop:aLaMain()?sel.size?`Donner ${pp(points())}`:k==='trouve'?'Continuer':'Sans gagnant':'Voir la réponse',fin:R.x.v?'Voir l’explication':muet()?'Manche suivante':k==='salle'?'Autre jeu':k==='defi'||k==='trouve'?'Suivant':'Question suivante',sens:'Question suivante'}[p],a='main',f='';
+let m={cache:{trouve:'Afficher le mot',salle:'Lancer le jeu',defi:`Tirer une ${unite(1)}`}[k]||(S.g==='qui'?'Premier indice':muet()?'Ouvrir le buzzer':'Afficher la question'),pret:'Lancer le chrono',lire:'Ouvrir maintenant',go:S.g==='qui'&&R.i<4?'Indice suivant':muet()&&S.tel?'Personne ne trouve':k==='salle'?'Terminer':'Arrêter',stop:aLaMain()?sel.size?`Donner ${pp(points())}`:k==='trouve'?'Continuer':'Sans gagnant':'Voir la réponse',fin:R.x.e?'Voir l’explication':muet()?'Manche suivante':k==='salle'?'Autre jeu':k==='defi'||k==='trouve'?'Suivant':'Question suivante',sens:'Question suivante'}[p],a='main',f='';
 if(p==='premier'){m=`Juste : +${points()}`;f='Faux'}if(p==='stop'&&k==='defi'){m=`Réussi : +${points()}`;f='Raté'}
 if(p==='fin'&&!S.tel&&!R.donne&&!aLaMain()&&k!=='defi'&&sel.size){m=`Donner ${pp(points())}`;a='cartes'}
-return {m,a,f,autre:p==='pret',passer:p!=='fin'&&p!=='sens'&&!(p==='cache'&&sansFin(S.g)),suite:p==='fin'&&!!R.x.v}}
+return {m,a,f,autre:p==='pret',passer:p!=='fin'&&p!=='sens'&&!(p==='cache'&&sansFin(S.g)),suite:p==='fin'&&!!R.x.e}}
 const choisir=()=>!!R.x&&!S.tel&&(R.ph==='fin'&&!aLaMain()&&K()!=='defi'&&!R.donne||R.ph==='stop'&&aLaMain())||!!R.x&&R.ph==='stop'&&(K()==='salle'||K()==='trouve');
 function pied(){if(R.ph==='vide')return `<button data-a="view" data-k="jeux">Autres jeux</button><span></span><div></div>`;const b=actions(),g=`<button class="go" data-a="${b.a}">${b.m}</button>`;
 return `<div><button data-a="view" data-k="jeux">Jeux</button></div>${b.f?`<div class="pair">${g}<button class="non" data-a="rate">${b.f}</button></div>`:g}<div>${b.autre?`<button data-a="autre">Autre ${unite(1)}</button>`:''}${b.passer?'<button data-a="passer">Passer</button>':''}${b.suite?'<button data-a="suite">Question suivante</button>':''}<button data-a="tiroir">Points</button></div>`}
