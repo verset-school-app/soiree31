@@ -201,7 +201,7 @@ let stopE;const entrer=()=>{const o=$('ouv');if(o.classList.contains('fin'))retu
 $('entrer').addEventListener('click',entrer);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){navigator.wakeLock?.request('screen').catch(()=>{});battre();pousser()}});
 let tr;addEventListener('resize',()=>{clearTimeout(tr);tr=setTimeout(()=>{if(S.v==='score')flotte()},150)});
-(async()=>{const o=$('ouv');o.insertAdjacentHTML('afterbegin',Decor.drap+Decor.flot);let deja=0;try{deja=sessionStorage.getItem('entre')}catch(e){}if(deja){o.classList.add('fin');o.style.transition='none'}else stopE=Decor.eclat(o.querySelector('canvas'));
+(async()=>{const o=$('ouv');o.insertAdjacentHTML('afterbegin',Decor.drap+Decor.flot);o.querySelector('.txt').insertAdjacentHTML('afterbegin',Decor.logo);let deja=0;try{deja=sessionStorage.getItem('entre')}catch(e){}if(deja){o.classList.add('fin');o.style.transition='none'}else stopE=Decor.eclat(o.querySelector('canvas'));
 try{const a=JSON.parse(localStorage.getItem('traversee'));if(a)Object.assign(S,a)}catch(e){}for(const i in S.own)vu[i]=now();if(!S.t.length)parGens();
 if(S.ser==='soir')try{DATA=await ouvrirSoir(S.pw)}catch(e){S.ser='essai'}
 if(S.g&&S.v==='jeu')preparer();dessiner();brancher();setInterval(battre,100);setInterval(()=>{puce();if(now()-envoi>8000)pousser()},2000)})();

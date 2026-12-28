@@ -46,6 +46,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='c')do
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&code){if(i!=null)hi(0,1);navigator.wakeLock?.request('screen').catch(()=>{})}});
 setInterval(()=>{if(!st)return;const p=phase();if(p!=='wait')dessiner();const b=$('bar');if(b){const t=now(),v=p==='lire'?(H.o-t)/(H.d0||1):p==='go'?(H.f-t)/st.d:0;b.style.transform=`scaleX(${Math.max(0,Math.min(1,v))})`}},80);
 setInterval(()=>{if(i!=null&&line)hi();dessiner()},20000);
-const o=$('ouv');o.insertAdjacentHTML('afterbegin',Decor.drap+Decor.flot);const s=Decor.eclat(o.querySelector('canvas'));const ferme=()=>{o.classList.add('fin');setTimeout(()=>{s();o.remove()},750)};o.addEventListener('click',ferme);setTimeout(ferme,LS.get('s31t'+code)===null?2300:900);
+const o=$('ouv');o.insertAdjacentHTML('afterbegin',Decor.drap+Decor.flot);o.querySelector('.txt').insertAdjacentHTML('afterbegin',Decor.logo);const s=Decor.eclat(o.querySelector('canvas'));const ferme=()=>{o.classList.add('fin');setTimeout(()=>{s();o.remove()},750)};o.addEventListener('click',ferme);setTimeout(ferme,LS.get('s31t'+code)===null?3000:1200);
 if(code)entrer();dessiner();if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
