@@ -15,33 +15,61 @@ const Net = (() => {
     }
     return false;
   }
+  // Minuterie dans un « worker » : elle continue même si l'onglet passe derrière un autre (musique du blind test, par exemple).
+  const tops = new Set(); let relais;
+  function tic(f) {
+    tops.add(f);
+    if (!relais) {
+      const tous = () => tops.forEach(g => g());
+      try { relais = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),1000)'], { type: 'text/javascript' }))); relais.onmessage = tous; relais.onerror = () => setInterval(tous, 1000); }
+      catch (e) { relais = setInterval(tous, 1000); }
+    }
+    return () => tops.delete(f);
+  }
+  // Garde l'écran allumé, et le redemande si le système l'a relâché.
+  let veille = null;
+  async function eveil() { if (document.hidden || veille && !veille.released || !navigator.wakeLock) return; try { veille = await navigator.wakeLock.request('screen'); } catch (e) {} }
   // Écoute un canal et se reconnecte tout seul. status(true/false) dit si la liaison tient.
+  // La liaison est testée toutes les 8 s : sans réponse en 4 s, elle est refaite, même si elle semble encore ouverte.
   function listen(topic, onMsg, status) {
-    let ws, ref = 0, beat, wait = 500, pending = 0, dead = false, again;
-    const tx = (t, event, payload) => ws.readyState === 1 && ws.send(JSON.stringify({ topic: t, event, payload, ref: String(++ref), join_ref: '1' }));
+    let ws = null, ref = 0, dead = false, ok = false, wait = 400, debut = 0, ping = 0, pong = 0, reprise = 0;
+    const dit = x => { if (x !== ok) { ok = x; status(x); } };
+    const tx = (t, event, payload) => { try { ws.readyState === 1 && ws.send(JSON.stringify({ topic: t, event, payload, ref: String(++ref), join_ref: '1' })); } catch (e) {} };
+    const lache = () => { const v = ws; ws = null; if (v) { v.onopen = v.onmessage = v.onclose = v.onerror = null; try { v.close(); } catch (e) {} } };
+    const casse = () => { lache(); dit(false); if (!dead) { reprise = Date.now() + wait; wait = Math.min(5000, wait * 1.7); } };
+    const teste = () => { ping = Date.now(); tx('phoenix', 'heartbeat', {}); };
     const open = () => {
-      clearTimeout(again); if (dead) return;
-      const me = ws = new WebSocket(`wss://${HOST}/realtime/v1/websocket?apikey=${KEY}&vsn=1.0.0`);
-      me.onopen = () => {
-        pending = 0;
-        tx('realtime:' + topic, 'phx_join', { config: { broadcast: { self: false, ack: false }, presence: { key: '' }, private: false } });
-        clearInterval(beat);
-        beat = setInterval(() => { if (pending++ > 1) return me.close(); tx('phoenix', 'heartbeat', {}); }, 15000);
-      };
+      if (dead) return;
+      lache(); reprise = 0; debut = Date.now(); ping = 0; pong = debut;
+      let me; try { me = ws = new WebSocket(`wss://${HOST}/realtime/v1/websocket?apikey=${KEY}&vsn=1.0.0`); } catch (e) { return casse(); }
+      me.onopen = () => tx('realtime:' + topic, 'phx_join', { config: { broadcast: { self: false, ack: false }, presence: { key: '' }, private: false } });
       me.onmessage = e => {
+        pong = Date.now(); ping = 0;
         const m = JSON.parse(e.data);
-        if (m.topic === 'phoenix') { pending = 0; return; }
-        if (m.event === 'phx_reply' && m.payload.status === 'ok') { wait = 500; status(true); }
-        else if (m.event === 'phx_reply' || m.event === 'phx_error' || m.event === 'phx_close') me.close();
+        if (m.topic === 'phoenix') return;
+        if (m.event === 'phx_reply' && m.payload.status === 'ok') { wait = 400; dit(true); }
+        else if (m.event === 'phx_reply' || m.event === 'phx_error' || m.event === 'phx_close') casse();
         else if (m.event === 'broadcast' && m.payload.event === 'm') onMsg(m.payload.payload);
       };
-      me.onclose = () => { if (me !== ws) return; clearInterval(beat); status(false); if (!dead) again = setTimeout(open, wait = Math.min(8000, wait * 1.7)); };
+      me.onclose = me.onerror = casse;
     };
+    const veiller = () => {
+      const t = Date.now();
+      if (dead) return;
+      if (!ws) { if (t >= reprise) open(); }
+      else if (!ok) { if (t - debut > 7000) casse(); }
+      else if (ping) { if (t - ping > 4000) { wait = 400; dit(false); open(); } }
+      else if (t - pong > 8000) teste();
+    };
+    const fin = tic(veiller);
+    // Au réveil ou au changement de réseau : on teste tout de suite, sans attendre.
+    const reveil = () => { if (dead || document.hidden) return; wait = 400; if (!ws || !ok) open(); else if (!ping) { teste(); ping -= 2000; } };
+    document.addEventListener('visibilitychange', reveil); addEventListener('online', reveil); addEventListener('pageshow', reveil);
+    navigator.connection?.addEventListener?.('change', reveil);
     open();
-    // Au réveil du téléphone, on vérifie la liaison tout de suite.
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && ws.readyState > 1) open(); });
-    addEventListener('online', () => { if (ws.readyState > 1) open(); });
-    return () => { dead = true; ws.close(); };
+    const stop = () => { dead = true; fin(); lache(); };
+    stop.relance = () => { wait = 400; dit(false); open(); };
+    return stop;
   }
-  return { send, listen };
+  return { send, listen, tic, eveil };
 })();

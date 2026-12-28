@@ -3,6 +3,7 @@
 Jeu de la soirée du 31 décembre. `index.html` : grand écran. `jouer.html` : téléphone d'une table.
 
 - `essai.js` : questions d'essai, publiques. `soir.js` : questions du 31, chiffrées (le code de l'animateur les ouvre).
+- `commun.js` : jeux neutres (La majorité, Jeux de salle).
 - `animateur.html` : télécommande de l'animateur, reliée par un code secret affiché depuis l'accueil.
 - `app.js` : déroulement et points. `jouer.js` : téléphone. `net.js` : liaison en direct (Supabase Realtime, rien n'est enregistré).
 - À chaque mise à jour, changer le numéro `?v=` dans les pages et dans `sw.js`.
