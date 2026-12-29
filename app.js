@@ -282,7 +282,9 @@ let bc;try{bc=new BroadcastChannel('traversee');bc.onmessage=e=>{if(e.data!=='pr
 let stopE;const entrer=()=>{const o=$('ouv');if(o.classList.contains('fin'))return;o.classList.add('fin');try{sessionStorage.setItem('entre','1')}catch(e){}setTimeout(()=>{stopE?.();o.querySelector('.txt').remove()},800);N?.eveil();pousserA(60)};
 $('entrer').addEventListener('click',entrer);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){N?.eveil();battre();pousser()}});
-let tr;addEventListener('resize',()=>{clearTimeout(tr);tr=setTimeout(()=>{if(S.v==='score')flotte()},150)});
+/* écrans 2K et 4K : tout grandit d'un bloc, pour que la salle lise aussi bien qu'en Full HD */
+const echelle=()=>{const z=Math.min(innerWidth/1920,innerHeight/1000),h=document.documentElement.style,v=z>1.05?z.toFixed(3):'1';h.setProperty('--z',v);h.zoom=v};echelle();
+let tr;addEventListener('resize',()=>{echelle();clearTimeout(tr);tr=setTimeout(()=>{if(S.v==='score')flotte()},150)});
 (async()=>{const o=$('ouv');o.insertAdjacentHTML('afterbegin',Decor.drap+Decor.flot);o.querySelector('.txt').insertAdjacentHTML('afterbegin',Decor.logo);let deja=0;try{deja=sessionStorage.getItem('entre')}catch(e){}if(deja){o.classList.add('fin');o.style.transition='none'}else stopE=Decor.eclat(o.querySelector('canvas'));
 try{const a=JSON.parse(localStorage.getItem('traversee'));if(a)Object.assign(S,a)}catch(e){}for(const i in S.own)vu[i]=now();if(!S.t.length)parGens();
 if(S.ser==='soir')try{DATA=await ouvrirSoir(S.pw)}catch(e){S.ser='essai'}
