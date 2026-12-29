@@ -90,7 +90,8 @@ footer{grid-template-columns:1fr 1fr}footer .go,footer .pair{order:-1;grid-colum
 @media(max-width:900px){.rgl,.avec{grid-template-columns:minmax(0,1fr);gap:16px;align-content:center}.rgl figure,.avec figure{width:min(100%,calc(calc(var(--vh)*34)*16/9));margin:0 auto}}
 @media(max-width:900px) and (max-height:700px){.avec figure,.rgl figure{width:min(100%,calc(calc(var(--vh)*24)*16/9))}}
 @media(max-height:480px) and (min-width:700px){.rgl,.avec{grid-template-columns:minmax(0,.7fr) minmax(0,1fr)}.rgl ol{margin:6px 0;gap:6px}.rgl li{font-size:16px}.rgl h1{font-size:32px}}
-.jeux small{max-width:80%}@media(max-height:760px) and (min-width:1001px){.jx{margin-bottom:6px}.jx h1{font-size:40px}.jeux{gap:7px 12px}.jeux button{padding-block:3px}.jeux+.fam{margin-top:4px}.fam{margin-bottom:3px}.jeux .scr{font-size:29px;line-height:1.1}}
+.jeux small{max-width:80%}@media(max-height:830px) and (min-width:1001px){.jx{margin-bottom:6px}.jx h1{font-size:40px}.jeux{gap:7px 12px}.jeux button{padding-block:3px}.jeux+.fam{margin-top:4px}.fam{margin-bottom:3px}.jeux .scr{font-size:29px;line-height:1.1}}
 @media(max-width:1100px){.sc>.emo{font-size:clamp(46px,calc(var(--u)*9.5),110px)}}@media(max-width:760px) and (max-height:720px),(max-height:480px){.sc>.emo{font-size:36px}.rgl figure{display:none}}
 @media(max-width:480px){.rgl figure,.avec figure{width:min(100%,calc(calc(var(--vh)*29)*16/9))}}
 @media(max-width:1000px){.jeux button{background-size:100% 100%,cover}}
+.sc>.emo:has(img:nth-child(6)){font-size:clamp(36px,calc(var(--u)*8.4),150px)}
