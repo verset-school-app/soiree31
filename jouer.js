@@ -20,6 +20,7 @@ const gn=()=>st.es?'':' +'+st.res[i];
 function corps(){
 if(!code)return ['<h1 class="scr">Bienvenue à bord</h1><p class="doux">Tapez les 4 lettres affichées sur le grand écran.</p><input id="c" maxlength="4" autocomplete="off" autocapitalize="characters" aria-label="Code"><button class="go" data-a="code">Entrer</button>','code'];
 if(!st)return [`<h1>Connexion à la soirée…</h1><p class="doux">Code ${code}. Le grand écran doit être ouvert.</p><button data-a="autre">Changer de code</button>`,'att'];
+if(st.m==='vieux')return ['<h1 class="scr">Nouveau départ !</h1><p class="q">Scannez le nouveau code du grand écran.</p><button class="go" data-a="autre">Taper le code</button>','vx'];
 if(st.m==='off')return ['<h1>On joue avec les cartons</h1><p class="doux">Posez le téléphone et regardez le grand écran.</p>','off'];
 if(i==null)return [`<h1 class="scr">Quelle est votre table ?</h1>${msg?`<p class="or">${esc(msg)}</p><button class="go" data-a="force">Utiliser quand même ce téléphone</button>`:'<p class="doux">Un seul téléphone par table.</p>'}<div class="grid">${st.t.map((n,k)=>`<button data-a="table" data-i="${k}" class="${st.own[k]?'pris':''}">${esc(n)}</button>`).join('')}</div>`,'ch'+st.t.join()+Object.keys(st.own)+msg];
 if(!moi())return ['<h1>Un instant…</h1><p class="doux">Votre table embarque.</p>','in'];
