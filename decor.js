@@ -23,5 +23,8 @@ const Decor = (() => {
     taille(); addEventListener('resize', () => { if (on) { taille(); if (calme) dessin(0); } }); requestAnimationFrame(dessin);
     return () => { on = false; };
   }
-  return { drap, flot, logo, eclat };
+  // Emojis en relief (Fluent Emoji de Microsoft, licence MIT) : les mêmes sur tous les appareils. Si l'image manque, l'emoji du téléphone prend sa place.
+  const emoji = q => (String(q).match(/[0-9]\uFE0F?\u20E3|\p{Extended_Pictographic}\uFE0F?/gu) || []).map(c => ({ c, u: 'emo/' + [...c].filter(x => x !== '\uFE0F').map(x => x.codePointAt(0).toString(16).padStart(4, '0')).join('-') + '.webp' }));
+  const emo = q => emoji(q).map((e, i) => `<img src="${e.u}" alt="${e.c}" style="--i:${i}" onerror="this.replaceWith(this.alt)">`).join('');
+  return { drap, flot, logo, eclat, emoji, emo };
 })();
