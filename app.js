@@ -58,6 +58,7 @@ else if(S.g==='maj')R.o=x.o;
 else if(S.g==='ordre'){do R.o=mix(x.o);while(R.o.every((o,i)=>o===x.o[i]))}
 else if(x.o){R.o=mix(x.o);R.ok=R.o.indexOf(x.o[0])}
 else if(S.g==='vf'){R.o=['Vrai','Faux'];R.ok=x.b?0:1}
+else if(x.d&&!S.enf){R.o=mix([x.a,...x.d]);R.ok=R.o.indexOf(x.a)} // pièges écrits à la main ; les enfants gardent des choix très différents
 else if(K()==='qcm'){const a=mix(liste(S.g).filter(y=>y.a!==x.a&&!(x.x||[]).includes(y.a))).sort((a,b)=>Math.abs(a.n-x.n)-Math.abs(b.n-x.n)).slice(0,3).map(y=>y.a);R.o=mix([x.a,...a]);R.ok=R.o.indexOf(x.a)}}
 const duree=()=>(S.g==='defi'||S.g==='salle'?R.x.s:S.g==='libre'?S.dur:Math.round(G[S.g].s*(R.enf?1.5:1)))*1000||Infinity,points=()=>neu()?S.lib:S.g==='qui'?(5-R.i)*10:R.x.n*10;
 const lecture=()=>{if(muet())return 2500;const t=S.g==='qui'?R.x.i[R.i-1]:(S.g==='emo'?'':R.x.q)+(R.o&&S.g!=='vf'?R.o.join(' '):'');return Math.min(9000,Math.max(S.g==='qui'?2500:3500,1800+t.length*48))*(R.enf?1.4:1)};
