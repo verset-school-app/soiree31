@@ -30,7 +30,7 @@ function porte(faux){code='';if(pt){if(faux)pt.querySelector('p').textContent='C
   pt=document.createElement('form');pt.id='porte';pt.innerHTML='<h2>Accueil du 31</h2><label for="cd">Code d’accès de l’équipe</label><input id="cd" autocomplete="off" autocapitalize="none" spellcheck="false" required><p role="alert"></p><button class="go">Entrer</button>';
   if(faux)pt.querySelector('p').textContent='Ce code n’est pas le bon.';
   pt.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();code=net(pt.querySelector('input').value);vers=0;docs={};charge=false;pt.querySelector('p').textContent='Vérification…';relit().then(()=>{if(pt&&code)pt.querySelector('p').textContent='Pas de réseau. Réessayez.'})});
-  document.body.append(pt);pt.querySelector('input').focus()}
+  document.body.append(pt);if(!document.getElementById("ouv"))pt.querySelector("input").focus()}
 function ferme(){if(pt){pt.remove();pt=null}}
 addEventListener('hashchange',()=>{const c=net(location.hash.slice(1));if(c&&c!=code){code=c;vers=0;docs={};charge=false;relit()}});
 // Garde l'écran allumé pendant l'accueil.
