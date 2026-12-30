@@ -8,3 +8,5 @@ Jeu de la soirée du 31 décembre. `index.html` : grand écran. `jouer.html` : t
 - `app.js` : déroulement et points. `jouer.js` : téléphone. `net.js` : liaison en direct (Supabase Realtime, rien n'est enregistré).
 - À chaque mise à jour, changer le numéro `?v=` dans les pages et dans `sw.js`.
 - Polices Playball et Alegreya Sans, licence OFL (dossier `fonts`).
+
+- `accueil/` : pointage des invités à l'entrée (page séparée). La liste et le code d'accès sont dans Supabase, jamais dans ce dépôt.
