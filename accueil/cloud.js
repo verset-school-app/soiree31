@@ -13,10 +13,10 @@ function relit(){return encours||=(async()=>{
   if(!code)return porte();
   try{const j=await rpc('a31_lire',{p_code:code,p_depuis:vers}),tete=!charge;charge=true;met('a31code',code);
     for(const d of j.docs){docs[d.id]=d.data;vers=Math.max(vers,d.v)}
-    ferme();dit(true);if(tete||j.docs.length){if(j.docs.length)met('a31copie',JSON.stringify(docs));emet('invites');emet('attente')}}
+    ferme();dit(true);if(tete||j.docs.length){if(j.docs.length)met('a31copie',JSON.stringify(docs));emet('invites');emet('attente');emet('journal')}}
   catch(e){if(e.code=='revoked')return porte(code);dit(false);
     // Réseau coupé à l'ouverture : on repart de la dernière liste vue sur cet appareil.
-    if(!charge&&lit('a31code')==code){try{const c=JSON.parse(lit('a31copie'));if(c){charge=true;docs=c;emet('invites');emet('attente');dit(true);dit(false)}}catch(x){}}}
+    if(!charge&&lit('a31code')==code){try{const c=JSON.parse(lit('a31copie'));if(c){charge=true;docs=c;emet('invites');emet('attente');emet('journal');dit(true);dit(false)}}catch(x){}}}
 })().finally(()=>encours=null)}
 setInterval(()=>{if(!document.hidden)relit()},2500);
 for(const e of['online','pageshow'])addEventListener(e,relit);document.addEventListener('visibilitychange',()=>{if(!document.hidden){relit();eveil()}});
