@@ -37,8 +37,7 @@ addEventListener('hashchange',()=>{const c=net(location.hash.slice(1));if(c&&c!=
 let veille=null;async function eveil(){if(document.hidden||veille&&!veille.released||!navigator.wakeLock)return;try{veille=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('click',eveil);
 navigator.serviceWorker?.register('sw.js').catch(()=>{});
-// Installation. Sur iPhone, pas de manifeste : l'icône garde ainsi l'adresse complète, code compris.
-if(!/iPhone|iPad|iPod/.test(navigator.userAgent)&&!(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)){const l=document.createElement('link');l.rel='manifest';l.href='manifest.json';document.head.append(l)}
+// Bouton d'installation, quand Android le permet.
 addEventListener('beforeinstallprompt',e=>{const b=document.getElementById('entrer');if(!b||document.getElementById('installer'))return;e.preventDefault();
   const i=document.createElement('button');i.id='installer';i.type='button';i.textContent='Installer sur ce téléphone';i.style.cssText='min-height:48px;font-size:18px;padding:6px 22px;margin-top:0;background:#1a3182;animation:none';
   i.addEventListener('click',async()=>{try{await e.prompt()}catch(x){}i.remove()});b.after(i)});
