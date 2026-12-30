@@ -107,7 +107,7 @@ nav{padding-left:51.2%}nav [data-k=plan]{display:none}
 <nav id="nav" aria-label="Écrans"></nav>
 <div id="toast" role="status" hidden></div>
 
-<script src="cloud.js?v=1230j"></script>
+<script src="cloud.js?v=1230k"></script>
 <script>
 {
 /* ---------- La salle : 7 rangées de chaque côté, à égale distance, dans l'ordre du plan de gauche à droite ---------- */
@@ -174,8 +174,8 @@ function calcul(){
   ST={};for(const t of NT)ST[t]={cap:+(doc('invites/t'+t).cap)||TB[t].cap,gen:+(doc('invites/t'+t).gen??TB[t].gen),att:0,arr:0,abs:0,inc:0};
   for(const g of G)for(const p of g.ms){const z=ST[p.t];if(p.x)z.abs++;else{z.att++;if(p.a)z.arr++;else if(p.i)z.inc++}}
   for(const t of NT){const z=ST[t];z.ass=Math.max(0,z.att-z.gen);z.lib=z.cap-z.ass;z.la=Math.min(z.arr,z.ass)}
-  // La salle ne dépasse jamais MAXI places assises, même s'il reste des chaises aux tables.
-  ST.tot=NT.reduce((r,t)=>{for(const k of['cap','att','arr','abs','inc','ass','la'])r[k]+=ST[t][k];r.lib+=Math.max(0,ST[t].lib);return r},{cap:0,att:0,arr:0,abs:0,inc:0,ass:0,la:0,lib:0});ST.tot.lib=Math.max(0,Math.min(ST.tot.lib,MAXI-ST.tot.ass));
+  // La salle ne dépasse jamais MAXI personnes, bébés compris, même s'il reste des chaises aux tables.
+  ST.tot=NT.reduce((r,t)=>{for(const k of['cap','att','arr','abs','inc','ass','la'])r[k]+=ST[t][k];r.lib+=Math.max(0,ST[t].lib);return r},{cap:0,att:0,arr:0,abs:0,inc:0,ass:0,la:0,lib:0});ST.tot.lib=Math.max(0,Math.min(ST.tot.lib,MAXI-ST.tot.att));
   dessine();
 }
 const pt=(p,v)=>maj('invites/t'+p.d,{g:{[p.g]:{m:{[p.k]:v}}}});
@@ -244,7 +244,7 @@ const nomsPlus=()=>{const c=IN,h=c.g&&G.find(x=>x.id==c.g)?.ms[0],b=($('xn').val
 function attVue(){const w=W.find(x=>x.p==IN.p);if(!w)return ferme();
   $('fi').innerHTML=`<div class="ft"><b>${w.nb}</b><div><h2>${esc(w.n)}</h2><p>En attente depuis ${hm(w.at)}</p></div><button data-a="ferme" aria-label="Fermer">×</button></div><div class="fc"><div class="dx"><label>Nom<input id="an" data-w="n" maxlength="60" value="${esc(w.n)}"></label><span class="pas"><button data-a="anb" data-k="-1" aria-label="Une personne de moins">−</button><b>${w.nb}</b><button data-a="anb" data-k="1" aria-label="Une personne de plus">+</button></span></div><label class="dim">Remarque<input id="ar" data-w="r" maxlength="120" value="${esc(w.r)}"></label><button class="gros oui" data-a="placer" data-p="${esc(w.p)}">Placer à une table</button><button class="gros" data-a="parti" data-p="${esc(w.p)}">Retirer de l’attente</button></div>`}
 function choix(){const w=W.find(x=>x.p==placer),f=$('fiche');if(!w)return ferme();
-  const l=NT.map(t=>({t,l:ST[t].lib,m:ST[t].ass-ST[t].la})),plein=ST.tot.lib<w.nb,hote=w.hg?+w.ht:0,ok=plein?[]:l.filter(x=>x.l>=w.nb).sort((a,b)=>(b.t==hote)-(a.t==hote)||b.l-a.l),re=ST.tot.la+w.nb>MAXI?[]:l.filter(x=>(plein||x.l<w.nb)&&x.m&&x.l+x.m>=w.nb).sort((a,b)=>b.l+b.m-a.l-a.m);
+  const l=NT.map(t=>({t,l:ST[t].lib,m:ST[t].ass-ST[t].la})),plein=ST.tot.lib<w.nb,hote=w.hg?+w.ht:0,ok=plein?[]:l.filter(x=>x.l>=w.nb).sort((a,b)=>(b.t==hote)-(a.t==hote)||b.l-a.l),re=ST.tot.arr+w.nb>MAXI?[]:l.filter(x=>(plein||x.l<w.nb)&&x.m&&x.l+x.m>=w.nb).sort((a,b)=>b.l+b.m-a.l-a.m);
   const b=x=>`<button class="ch2" data-a="place" data-t="${x.t}"><span>${esc(nom(x.t))}${x.t==hote?'<br><small>la table de son hôte</small>':''}</span><span>${s(Math.max(0,x.l),'libre')}${x.l<w.nb?', '+x.m+' à venir':''}</span></button>`;
   $('fi').innerHTML=`<div class="ft"><b>${w.nb}</b><div><h2>Placer ${esc(w.n)}</h2><p>Choisissez une table</p></div><button data-a="ferme" aria-label="Fermer">×</button></div><div class="fc">${ok.length?'<h3>Places libres</h3>'+ok.map(b).join(''):plein?`<p><b>La salle serait au-delà de ${MAXI} places assises.</b></p>`:`<p>Aucune table n’a ${s(w.nb,'place')} libre${w.nb>1?'s':''}.</p>`}${re.length?'<h3 style="margin-top:18px">En prenant la place d’absents</h3><p class="dim">Des inscrits de ces tables ne sont pas encore là.</p>'+re.map(b).join(''):''}</div>`}
 function attente(){const l=W.filter(w=>w.st=='att'),p=W.filter(w=>w.st!='att');
@@ -253,7 +253,7 @@ function attente(){const l=W.filter(w=>w.st=='att'),p=W.filter(w=>w.st!='att');
 const quart=()=>{const h={};for(const g of G)for(const p of g.ms)if(p.a&&!p.x){const d=new Date(p.a);d.setMinutes(d.getMinutes()<30?0:30,0,0);h[+d]=(h[+d]||0)+1}return Object.entries(h).sort((a,b)=>a[0]-b[0])};
 function bilan(){const a=ST.tot,q=quart(),mx=Math.max(1,...q.map(x=>x[1])),w=W.filter(x=>x.st=='att').reduce((n,x)=>n+x.nb,0);
   $('kp').innerHTML=[[a.arr,'arrivés'],[a.att-a.arr,'à venir'],[a.att,'attendus'],[a.lib,'places libres'],[w,'en attente'],[a.abs,'ne viennent pas']].map(([n,l])=>`<div><b>${n}</b>${l}</div>`).join('');
-  $('oc').textContent=`${a.ass} chaises réservées, ${a.ass-a.la} pas encore occupées.${a.inc?` ${s(a.inc,'personne')} incertaine${a.inc>1?'s':''}.`:''}`;
+  $('oc').textContent=`${s(a.att,'inscrit')}, bébés compris : il reste ${s(a.lib,'place')}.${a.inc?` ${s(a.inc,'personne')} incertaine${a.inc>1?'s':''}.`:''}`;
   const qd=(t,q)=>{const d=new Date(t),a=new Date;return(d.toDateString()==a.toDateString()?'':d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' ')+hm(t)+(q?' · '+esc(q):'')};
   const lj=(e,g)=>`<div class="j${e.et?' an':''}${g?' g1':''}"><div><b>${esc(e.s)}</b><p>${qd(e.at,e.q)}${e.et?`<br>Annulé à ${qd(e.at2,e.q2)}`:''}</p></div><button data-a="basc" data-id="${esc(e.id)}"${g&&!e.et?' class="go"':''}>${e.et?'Rétablir':'Annuler'}</button></div>`;
   $('jr').innerHTML=JR.length?lj(JR[0],1):'<p class="dim">Aucune modification pour l’instant. Chaque action de l’équipe s’affichera ici, avec un bouton pour l’annuler.</p>';
