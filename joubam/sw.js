@@ -1,5 +1,5 @@
 // Joubam : toujours la version en ligne ; la copie du téléphone ne sert que si le réseau lâche.
-const C='joubam-0101151411';
+const C='joubam-0101165300';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('joubam-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
