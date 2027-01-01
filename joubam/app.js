@@ -11,6 +11,10 @@ micro:{n:'Buzzer',k:'buzz',s:15,d:'La première table à buzzer répond',m:'Au m
 qui:{n:'Qui suis-je ?',k:'buzz',s:15,d:'Quatre indices, de plus en plus faciles',m:'Au micro'},
 nombre:{n:'Le juste nombre',k:'num',s:30,d:'La table la plus proche gagne',m:'Au téléphone'},
 ordre:{n:"Dans l'ordre",k:'ord',s:40,d:'Remettez quatre étapes dans le bon ordre',m:'Au téléphone'},
+parole:{n:'Qui a dit ça ?',k:'qcm',s:20,d:'Une parole, quatre personnages',m:'Au téléphone'},
+intrus:{n:"L'intrus",k:'qcm',s:20,d:'Trois vont ensemble, pas le quatrième',m:'Au téléphone'},
+mot:{n:'Le mot manquant',k:'qcm',s:18,d:'Complétez le verset',m:'Au téléphone'},
+testa:{n:'Ancien ou Nouveau ?',k:'qcm',s:12,d:'Dans quel Testament est-ce écrit ?',m:'Au téléphone'},
 culture:{n:'Culture générale',k:'qcm',s:20,d:'Géographie, histoire, sciences, sport, arts…',m:'Au téléphone'},
 blind:{n:'Blind test',k:'buzz',neu:1,s:0,d:'Lancez votre musique, la première table buzze',m:'Au micro'},
 libreb:{n:'Buzzer libre',k:'buzz',neu:1,s:0,d:'Posez vos propres questions au micro',m:'Au micro'},
@@ -19,7 +23,7 @@ salle:{n:'Jeux de salle',k:'salle',neu:1,s:0,d:'Des petits jeux tout prêts, à 
 libre:{n:'Jeu libre',k:'salle',neu:1,s:0,d:'Votre jeu, avec chrono et points',m:'À table'},
 mime:{n:"Dos à l'écran",k:'trouve',s:45,d:'La table mime, le joueur devine',m:'À table'},
 defi:{n:'Défis',k:'defi',s:60,d:'Une table tirée au sort relève le défi',m:'À table'}};
-const FAM=[['À essayer maintenant',['quiz','emo','verset']]],PLUS=Object.keys(G).filter(k=>!FAM[0][1].includes(k)),PTS=[1,5,10,20],DUR=[0,30,60,120,180,300],LAR=[10,5,3];
+const FAM=[['À essayer maintenant',['quiz','emo','verset','parole','intrus','mot','testa']]],PLUS=Object.keys(G).filter(k=>!FAM[0][1].includes(k)),PTS=[1,5,10,20],DUR=[0,30,60,120,180,300],LAR=[10,5,3];
 const NIV=['Progressif','Facile','Moyen','Difficile'],BONUS=[5,3,1],EQ=['Joie','Paix','Foi','Espérance','Amour'],RAMPE=[1,1,2,2,3,2,3,3];
 let N=typeof Net!=='undefined'?Net:null;const lettres=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[rnd(24)]).join('');
 let S={v:'accueil',g:null,tel:true,ppl:80,per:10,t:[],own:{},code:lettres(),ser:'essai',pw:'',done:{essai:[],soir:[]},th:[],niv:0,bonus:true,snd:true,hist:[],goal:0,egl:'',cv:'anim',ct:'barres',gift:'Un goûter pour toute la salle',tire:[],rc:'',lib:10,dur:60,lnom:'',man:{},enf:false,regle:{}};
@@ -52,7 +56,7 @@ const marque=m=>{if(!R.essai)gain(m)};
 const garde=[],charge=u=>{const i=new Image();i.src=u;garde.push(i);return i.decode?.().catch(()=>{})},scenes={};
 const vue=x=>{const n=/^emo(\d+)$/.exec(x?.k||'');return n&&S.g==='emo'?scenes[S.ser+n[1]]||'':''};
 async function chargerScenes(){const s=S.ser;for(let i=0;i<(DATA.emo||[]).length;i++){if(scenes[s+i]||S.ser!==s)continue;try{let u='img/e'+i+'.webp';await charge(u);scenes[s+i]=u}catch(e){}}}
-async function chargerImages(){for(const k in G)await charge('img/v-'+k+'.webp');for(const k of FAM[0][1])await charge('img/c-'+k+'.webp');await chargerScenes();for(const x of DATA.emo||[])for(const u of Decor.emoji(x.q).map(e=>e.u))if(!garde.some(i=>i.src.endsWith(u)))await charge(u)}
+async function chargerImages(){for(const k in G)await charge('img/v-'+k+'.webp');for(const k of FAM.flatMap(f=>f[1]))await charge('img/c-'+k+'.webp');await chargerScenes();for(const x of DATA.emo||[])for(const u of Decor.emoji(x.q).map(e=>e.u))if(!garde.some(i=>i.src.endsWith(u)))await charge(u)}
 function preparer(es){const x=es===true?{...REGLES[S.g].x,...(S.g==='libre'?{q:S.lnom}:{})}:S.g?tirer():null;sel.clear();if(S.g)S.regle[S.g]=1;
 R={g:S.g,ph:x?'cache':'vide',x,id:id(),ans:{},buzz:[],out:[],first:null,i:1,pick:null,el:0,num:sansFin(S.g)?(S.man[S.g]||0)+1:liste(S.g||'quiz').length-reste(S.g||'quiz').length+1,ser:S.ser,enf:S.enf,essai:es===true};if(!x)return;
 if(S.g==='quiz'||S.g==='culture'){R.o=mix(x.o);R.ok=R.o.indexOf(x.o[0])}
@@ -60,6 +64,7 @@ else if(S.g==='maj')R.o=x.o;
 else if(S.g==='ordre'){do R.o=mix(x.o);while(R.o.every((o,i)=>o===x.o[i]))}
 else if(x.o){R.o=mix(x.o);R.ok=R.o.indexOf(x.o[0])}
 else if(S.g==='vf'){R.o=['Vrai','Faux'];R.ok=x.b?0:1}
+else if(S.g==='testa'){R.o=['Ancien Testament','Nouveau Testament'];R.ok=x.b?0:1}
 else if(x.d&&!S.enf){R.o=mix([x.a,...x.d]);R.ok=R.o.indexOf(x.a)} // pièges écrits à la main ; les enfants gardent des choix très différents
 else if(K()==='qcm'){const a=mix(liste(S.g).filter(y=>y.a!==x.a&&!(x.x||[]).includes(y.a))).sort((a,b)=>Math.abs(a.n-x.n)-Math.abs(b.n-x.n)).slice(0,3).map(y=>y.a);R.o=mix([x.a,...a]);R.ok=R.o.indexOf(x.a)}}
 const duree=()=>(S.g==='defi'||S.g==='salle'?R.x.s:S.g==='libre'?S.dur:Math.round(G[S.g].s*(R.enf?1.5:1)))*1000||Infinity,points=()=>neu()?S.lib:S.g==='qui'?(5-R.i)*10:R.x.n*10;
@@ -169,11 +174,11 @@ const gg=Object.keys(R.res||{}),bravo=()=>gg.length?`<p class="rep ${gg.length>3
 if(muet())return p==='cache'?c(G[S.g].n,`<p>${R.essai?'Tout le monde buzze !':S.g==='blind'?`Extrait ${R.num}`:`Manche ${R.num}`}</p>${inf}`):p==='premier'?'':f?bravo():c(p==='lire'?'Prêts ?':p==='stop'?'Qui a trouvé ?':S.g==='blind'?'Écoutez bien…':'À vos buzzers !');
 if(K()==='salle'){const h=S.g==='libre'?S.lnom||'Jeu libre':x.q;return f?`<p class="nt">${esc(h)}</p>${bravo()}`:p==='stop'?`<h1 class="scr" style="font-size:clamp(34px,calc(var(--u)*5.4),90px)">${esc(h)}</h1>`:c(esc(h),`${x.ru?`<p>${esc(x.ru)}</p>`:''}${S.g==='libre'&&p==='cache'?`<input id="lnom" maxlength="40" placeholder="Nom de votre jeu" aria-label="Nom de votre jeu" value="${esc(S.lnom)}">`:''}${p==='cache'?inf:''}`)}
 if(p==='cache')return S.g==='mime'?c("Dos à l'écran !",`<p>Un joueur par table se retourne. Les autres miment, sans parler.</p>${inf}`):S.g==='defi'?c('Qui relève le défi ?',inf):c(R.essai?'Question d’essai':S.g==='qui'?`Personnage ${R.num}`:`Question ${R.num}`,`${x.c?`<p class="doux">${x.c}</p>`:''}${inf}`);
-if(p==='sens'){const u=vue(x),h=`<div class="sens ${x.v?'':'seul'}">${S.g==='verset'?'':`${S.g==='qui'?'':`<p class="${S.g==='emo'?'emo':'qs'}">${S.g==='emo'?Decor.emo(x.q):esc(x.q)}</p>`}<p class="rep ${repT(x).length>50?'long':''}">${esc(repT(x))}</p>`}<p class="exp">${esc(x.e)}</p>${x.v?`<blockquote class="${x.v.length>(S.g==="emo"?130:170)?'long':''}"><p>« ${esc(x.v).replace(/(\S+)$/,'<span style="white-space:nowrap">$1')} »</span></p><cite>${esc(x.vr)}</cite></blockquote>`:''}</div>`;return u?`<div class="avec"><figure><img src="${u}" alt=""></figure>${h}</div>`:h}
+if(p==='sens'){const u=vue(x),h=`<div class="sens ${x.v?'':'seul'}">${S.g==='verset'?'':`${['qui','parole','mot'].includes(S.g)?'':`<p class="${S.g==='emo'?'emo':'qs'}">${S.g==='emo'?Decor.emo(x.q):esc(x.q)}</p>`}<p class="rep ${repT(x).length>50?'long':''}">${esc(repT(x))}</p>`}<p class="exp">${esc(x.e)}</p>${x.v?`<blockquote class="${x.v.length>(S.g==="emo"?130:170)?'long':''}"><p>« ${esc(x.v).replace(/(\S+)$/,'<span style="white-space:nowrap">$1')} »</span></p><cite>${esc(x.vr)}</cite></blockquote>`:''}</div>`;return u?`<div class="avec"><figure><img src="${u}" alt=""></figure>${h}</div>`:h}
 if(S.g==='nombre')return `<h1 class="q">${esc(x.q)}</h1>${f?`<p class="rep">${repT(x)}</p>${note()}`:''}`;
 if(S.g==='ordre')return `<h1 class="q">${esc(x.q)}</h1>${f?`<div class="opts">${x.o.map((o,i)=>`<div class="opt c${R.o.indexOf(o)}"><b>${i+1}</b><span>${esc(o)}</span></div>`).join('')}</div>${note()}`:opts()}`;
 if(S.g==='maj')return `<h1 class="q">${esc(x.q)}</h1>${opts()}`;
-if(S.g==='quiz'||S.g==='culture'||S.g==='vf')return `<h1 class="q">${esc(x.q)}</h1>${opts()}${f?note():''}`;
+if(['quiz','culture','vf','parole','intrus','mot','testa'].includes(S.g))return `<h1 class="q">${esc(x.q)}</h1>${opts()}${f?note():''}`;
 if(S.g==='emo')return `<div class="emo" role="img" aria-label="Énigme en images">${Decor.emo(x.q)}</div>${opts()}${f?note():''}`;
 if(S.g==='verset')return `<h1 class="q">${esc(x.q)}</h1>${opts()}${f?note():''}`;
 if(S.g==='micro')return `<h1 class="q">${esc(x.q)}</h1>${f?`<p class="rep ${x.a.length>60?'long':''}">${esc(x.a)}</p>${note()}`:''}`;
@@ -183,7 +188,7 @@ return `${R.pick!=null?`<p class="rep">${nom(R.pick)}</p>`:''}<h1 class="q">${es
 function directHtml(){if(!R.x)return '';const k=K(),n=enLigne();
 if(R.ph==='premier')return `<div class="mic"><b>${nom(R.first)}</b>au micro !</div>${R.buzz.length>1?`<p class="lead">Ensuite : ${R.buzz.slice(1,4).map(b=>nom(b.i)).join(', ')}</p>`:''}`;
 if(R.ph==='lire')return `<p class="lead">${muet()?'':'Lisez bien. '}${k==='buzz'?'Le buzzer s’ouvre':'Les réponses s’ouvrent'} pour tout le monde en même temps.</p>`;
-if(!S.tel){return R.ph==='go'?`<p class="lead">${{qcm:S.g==='vf'?'Bras levés : vrai. Bras croisés : faux.':S.g==='quiz'?'Préparez votre carton.':S.g==='maj'?'Levez A ou B.':'Levez A, B, C ou D.',num:'Écrivez votre nombre sur une feuille.',ord:'Notez les quatre lettres dans le bon ordre.',salle:'',buzz:'Levez la main pour répondre.',trouve:'Le joueur lève la main quand il a trouvé.'}[k]||''}</p>`:''}
+if(!S.tel){return R.ph==='go'?`<p class="lead">${{qcm:S.g==='vf'?'Bras levés : vrai. Bras croisés : faux.':S.g==='quiz'?'Préparez votre carton.':S.g==='maj'||S.g==='testa'?'Levez A ou B.':'Levez A, B, C ou D.',num:'Écrivez votre nombre sur une feuille.',ord:'Notez les quatre lettres dans le bon ordre.',salle:'',buzz:'Levez la main pour répondre.',trouve:'Le joueur lève la main quand il a trouvé.'}[k]||''}</p>`:''}
 if(k==='salle')return '';
 if(k==='num'&&R.ph==='fin')return R.top?.length?`<p class="lead">Les plus proches :</p><ol class="pod">${R.top.map(x=>`<li>${x.r+1}. <b>${nom(x.i)}</b> ${x.v.toLocaleString('fr-FR')} ${R.res[x.i]&&!R.essai?`<i>+${R.res[x.i]}</i>`:''}</li>`).join('')}</ol>`:'<p class="lead">Aucune réponse reçue.</p>';
 if(S.g==='maj'&&R.ph==='fin'){const z=Object.keys(R.res).length;return `<p class="lead">${z?`${z} ${unite(z)} ${z>1?'gagnent':'gagne'}${R.essai?'':' '+pp(points())}`:'Aucune réponse reçue.'}</p>`}
@@ -207,7 +212,7 @@ return {m,a,f,autre:p==='pret',passer:p!=='fin'&&p!=='sens'&&(es||!(p==='cache'&
 const choisir=()=>!!R.x&&!S.tel&&(R.ph==='fin'&&!aLaMain()&&K()!=='defi'&&!R.donne||R.ph==='stop'&&aLaMain())||!!R.x&&R.ph==='stop'&&(K()==='salle'||K()==='trouve');
 function pied(){if(R.ph==='vide')return `<button data-a="view" data-k="jeux">Autres jeux</button><span></span><div></div>`;const b=actions(),g=`<button class="go" data-a="${b.a}">${b.m}</button>`;
 return `<div><button data-a="view" data-k="jeux">Jeux</button></div>${b.f?`<div class="pair">${g}<button class="non" data-a="rate">${b.f}</button></div>`:g}<div>${b.autre?`<button data-a="autre">Autre ${unite(1)}</button>`:''}${b.regle?'<button data-a="regle">Règle</button>':''}${b.passer?`<button data-a="passer">${b.pn}</button>`:''}${b.suite?`<button data-a="suite">${b.sn}</button>`:''}<button data-a="tiroir">Points</button></div>`}
-function jeux(){return `<div class="jx"><h1 class="scr">Choisissez un jeu</h1><a class="cmd" href="eglise/" target="_blank" rel="noopener">Obtenir Joubam</a>${niveaux()}</div>${FAM.map(([f,l])=>`<h2 class="fam">${f}</h2><div class="jeux">${l.map(k=>{const g=G[k],r=reste(k,niveau()).length;return `<button data-a="jouer" data-k="${k}" style="background-image:linear-gradient(90deg,#0b1a4c 34%,#0b1a4cd0 58%,#0b1a4c30),url(img/c-${k}.webp)"><span class="scr">${g.n}</span><small>${g.d}</small><i>${S.tel||g.m==='À table'?g.m:g.k==='num'||g.k==='ord'?'Sur une feuille':g.k==='buzz'?'Main levée':'Avec les cartons'}, ${sansFin(k)?'à volonté':`${r?r+' à jouer':'à rejouer'}`}</i></button>`}).join('')}</div>`).join('')}<h2 class="fam">Dans la version complète : ${PLUS.length} autres jeux, et vos propres questions</h2><div class="jeux plus">${PLUS.map(k=>`<button data-a="complet" style="background-image:linear-gradient(90deg,#0b1a4c 30%,#0b1a4cb0 60%,#0b1a4c20),url(img/v-${k}.webp)"><span class="scr">${G[k].n}</span></button>`).join('')}</div>`}
+function jeux(){return `<div class="jx"><h1 class="scr">Choisissez un jeu</h1><a class="cmd" href="eglise/" target="_blank" rel="noopener">Obtenir Joubam</a>${niveaux()}</div>${FAM.map(([f,l])=>`<h2 class="fam">${f}</h2><div class="jeux">${l.map(k=>{const g=G[k],r=reste(k,niveau()).length;return `<button data-a="jouer" data-k="${k}" style="background-image:linear-gradient(90deg,#0b1a4c 34%,#0b1a4cd0 58%,#0b1a4c30),url(img/c-${k}.webp)"><span class="scr">${g.n}</span><small>${g.d}</small><i>${S.tel||g.m==='À table'?g.m:g.k==='num'||g.k==='ord'?'Sur une feuille':g.k==='buzz'?'Main levée':'Avec les cartons'}, ${sansFin(k)?'à volonté':`${r?r+' à jouer':'à rejouer'}`}</i></button>`}).join('')}</div>`).join('')}${PLUS.length?`<h2 class="fam">Dans la version complète : ${PLUS.length} autres jeux, et vos propres questions</h2>`:''}<div class="jeux plus">${PLUS.map(k=>`<button data-a="complet" style="background-image:linear-gradient(90deg,#0b1a4c 30%,#0b1a4cb0 60%,#0b1a4c20),url(img/v-${k}.webp)"><span class="scr">${G[k].n}</span></button>`).join('')}</div>`}
 /* ---------- classement : lisible du fond de la salle ---------- */
 const THC={barres:'Grandes barres',circuit:'Circuit',ballons:'Montgolfières',jarres:'Jarres',tuiles:'Tableau'},VUC={anim:'Animé',liste:'Liste',top:'Top 3'};
 const COU=['#d9182f','#2f6bff','#f3bd4d','#1f9d62','#ff7a3d','#8f55f5','#19a9bd','#ef4f93'],cou=i=>COU[i%8],num=i=>S.t[i].n===defaut(i,S.t.length)&&S.tel?i+1:esc([...S.t[i].n][0].toUpperCase()),ord=r=>r===1?'1re':r+'e';
@@ -322,7 +327,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){N?.eveil(
 const echelle=()=>{const z=Math.min(innerWidth/1920,innerHeight/1000),h=document.documentElement.style,v=z>1.05?z.toFixed(3):'1';h.setProperty('--z',v);h.zoom=v};echelle();
 let tr;addEventListener('resize',()=>{echelle();clearTimeout(tr);tr=setTimeout(()=>{if(S.v==='score'){$('main').classList.remove('neuf');classer()}},150)});
 (async()=>{const o=$('ouv');o.insertAdjacentHTML('afterbegin',Decor.drap+Decor.flot);o.querySelector('.txt').insertAdjacentHTML('afterbegin',Decor.logo);let deja=0;try{deja=sessionStorage.getItem('jbentre')}catch(e){}if(deja){o.classList.add('fin');o.style.transition='none'}else stopE=Decor.eclat(o.querySelector('canvas'));
-try{const a=JSON.parse(localStorage.getItem('joubam'));if(a)Object.assign(S,a)}catch(e){}for(const i in S.own)vu[i]=now();if(!S.t.length)parGens();S.ser='essai';const qa=new URLSearchParams(location.search);if(qa.get('nom')){S.egl=qa.get('nom').slice(0,40);S.tel=true;const n=+qa.get('eq')||0;if(n&&n!==S.t.length)nb(n)}if(qa.get('f')==='petite')PLUS.splice(0,99,'vf','qui','micro','mime','defi');$('egl').value=$('nomegl').textContent=S.egl;
+try{const a=JSON.parse(localStorage.getItem('joubam'));if(a)Object.assign(S,a)}catch(e){}for(const i in S.own)vu[i]=now();if(!S.t.length)parGens();S.ser='essai';const qa=new URLSearchParams(location.search);if(qa.get('nom')){S.egl=qa.get('nom').slice(0,40);S.tel=true;const n=+qa.get('eq')||0;if(n&&n!==S.t.length)nb(n)}if(qa.get('f')==='petite'){FAM[0][1]=['quiz','emo','verset'];PLUS.splice(0,99,'vf','qui','micro','mime','defi')};$('egl').value=$('nomegl').textContent=S.egl;
 bc?.postMessage('pris');reprendre();dessiner();setTimeout(chargerImages,600);brancher();brancherA();setInterval(()=>{if(N||!bc)battre()},100);N?.eveil();let k=0;(N?.tic||(f=>setInterval(f,1000)))(()=>{if(!N&&typeof Net!=='undefined')return;if(document.hidden)battre();if(++k%15===0)N?.eveil();if(k%2)return;puce();if(now()-envoi>8000)pousser();if(rcOn()&&now()-rcEnvoi>3500)pousserA()})})();
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
