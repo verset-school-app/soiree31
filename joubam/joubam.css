@@ -29,6 +29,7 @@
 /* téléphones */
 h1.or{font-family:Bagel,Ale,sans-serif;font-weight:400;font-size:38px}.sens h1.or{font-family:Ale,sans-serif;font-weight:800;font-size:30px}h1.scr{font-size:clamp(32px,9vw,40px)}.acc h1.scr,.jx h1.scr,.rgl h1.scr,.tt h1.scr{font-size:clamp(30px,calc(var(--u)*4.4),76px)}.rgl h1.scr{font-size:clamp(36px,calc(var(--u)*5.6),104px)}
 #top nav{grid-template-columns:repeat(3,1fr)}
+.cmd{font-weight:800;color:#1c1503;background:var(--or);text-decoration:none;border-radius:12px;padding:10px 18px}
 /* classement : tout se lit du fond de la salle */
 .tt{flex-wrap:nowrap;margin-bottom:clamp(6px,calc(var(--vh)*1.2),14px)}.pgc{color:var(--ecume);font-size:clamp(16px,calc(var(--u)*2),34px);white-space:nowrap}
 .cls{flex:1;position:relative;min-height:300px;cursor:pointer;--tx:clamp(21px,calc(var(--u)*3.3),62px)}.cls i{font-style:normal}.cls .no{overflow:hidden;text-overflow:ellipsis}
