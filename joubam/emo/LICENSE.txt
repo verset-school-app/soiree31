@@ -1,0 +1,1 @@
+Emojis en relief : Fluent Emoji, © Microsoft, licence MIT. Paquet @lobehub/fluent-emoji-3d, © LobeHub, licence MIT.

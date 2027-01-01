@@ -1,0 +1,34 @@
+/* Joubam : ce qui change par rapport au moteur commun. */
+.scr,.nomj,#ouv .dev,#ouv .bas{font-family:Bagel,Ale,sans-serif;font-weight:400;letter-spacing:.005em}
+.scr{line-height:1.08}
+.lum{height:6px;background:linear-gradient(90deg,#d9182f 0 25%,#2659dd 0 50%,#f3bd4d 0 75%,#17774a 0) 0 0/96px 6px;animation:none}
+#marque{font-size:27px}#avant{display:none}#nomegl{color:var(--ecume);max-width:16em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* ouverture : l'éclat de papier grandit derrière le nom */
+#ouv{background:#0b1a4c}#ouv::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,#071033b0 0 18%,transparent 62%);pointer-events:none}
+#ouv .soleil{position:absolute;inset:0;width:100%;height:100%;animation:soleil .9s cubic-bezier(.2,1.3,.4,1) both;transform-origin:50% 47%}#ouv .soleil path{filter:drop-shadow(0 6px 5px #05103a90)}
+@keyframes soleil{from{transform:scale(.25);opacity:0}}
+#ouv canvas,#ouv .txt,#ouv .bas{z-index:1}#ouv .txt{margin-bottom:calc(var(--vh)*3)}
+#ouv .logo{width:min(calc(var(--vw)*58),calc(var(--vh)*112),1150px);animation:frappe .7s .25s cubic-bezier(.2,1.5,.4,1) both;filter:none}
+@keyframes frappe{from{opacity:0;transform:scale(1.7) rotate(4deg)}}
+#ouv .nomj{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#ouv .dev{font-size:clamp(24px,calc(var(--u)*3.8),72px);color:var(--ivoire);text-shadow:0 3px 0 #050b26;margin-top:calc(var(--u)*-1)}
+#ouv input.egl{font:700 clamp(19px,calc(var(--u)*2.3),44px)/1.2 Ale,sans-serif;text-align:center;text-transform:none;letter-spacing:0;color:var(--ivoire);width:min(calc(var(--vw)*84),22em);background:#071033cc;border:2px dashed #a9c4f5;border-radius:12px;padding:.45em .8em;animation:monte 1s .7s both}#ouv input.egl::placeholder{color:#a9c4f5;opacity:1}#ouv input.egl:not(:placeholder-shown){border-color:transparent;background:none;text-shadow:0 2px 8px #050b26}
+#ouv .bas{font-size:clamp(20px,calc(var(--u)*2.2),42px);color:var(--orc)}
+@media(orientation:portrait){#ouv .logo{width:min(calc(var(--vw)*92),620px)}#ouv .dev{font-size:clamp(26px,calc(var(--vw)*7.4),60px)}#ouv .txt{gap:16px}}
+@media(max-height:480px){#ouv .logo{width:min(46vw,330px)}#ouv .dev{display:block;font-size:20px}#ouv .bas{display:none}#ouv .txt{gap:6px;margin:0}#ouv input.egl{font-size:17px}}
+/* jeux de la version complète */
+.jeux{flex:1.5}.jeux:not(.plus){grid-template-columns:repeat(3,minmax(0,1fr))}.jeux.plus{flex:1;grid-template-columns:repeat(5,minmax(0,1fr))}.jeux button{border-radius:12px}.jeux:not(.plus) button{border-color:var(--or)}.jeux.plus button{border-color:#3a55ad}.jeux:not(.plus) button{background-size:100% 100%,cover;background-position:0 0,50% 50%}.jeux.plus button{background-size:100% 100%,cover;background-position:0 0,50% 50%}.jeux.plus .scr{font-size:clamp(19px,calc(var(--u)*1.75),32px);color:var(--ivoire)}.jeux:not(.plus) .scr{font-size:clamp(25px,calc(var(--u)*2.9),50px)}
+@media(max-width:1000px){.jeux:not(.plus){grid-template-columns:minmax(0,1fr)}.jeux.plus{grid-template-columns:repeat(2,minmax(0,1fr))}.jeux:not(.plus) button{min-height:104px}}
+.cadre{border-radius:16px}.cadre::before{border:3px solid #ffe2a055;border-radius:9px;animation:none;filter:none}.cadre .scr{font-size:clamp(36px,calc(var(--u)*6),112px)}
+.rgl figure,.avec figure{border-radius:14px;box-shadow:0 18px 50px #0009}.rgl h1{font-size:clamp(36px,calc(var(--u)*5.6),104px);text-wrap:balance}
+.acc h1{font-size:clamp(32px,calc(var(--u)*4.5),76px)}
+/* classement : chaque table avance vers l'éclat */
+.mer{background:repeating-linear-gradient(90deg,#12308a 0 8.33%,#0f2a7c 8.33% 16.66%)}.mer::after{content:"";position:absolute;right:0;top:0;bottom:0;width:9px;background:repeating-linear-gradient(#ffd77f 0 16px,#d9182f 16px 32px)}.rive.b{right:26px;top:3%;color:var(--or)}
+.bat text{font:800 21px Ale,sans-serif}
+/* BAM ! */
+.bam{position:fixed;inset:0;z-index:14;display:grid;place-items:center;pointer-events:none}.bam svg{width:min(calc(var(--vw)*78),calc(var(--vh)*104));animation:bam 1.4s both}
+@keyframes bam{0%{opacity:0;transform:scale(.2) rotate(-14deg)}16%{opacity:1;transform:scale(1.12) rotate(3deg)}26%,68%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.25)}}
+@media(prefers-reduced-motion:reduce){.bam{display:none}}
+/* téléphones */
+h1.or{font-family:Bagel,Ale,sans-serif;font-weight:400;font-size:38px}.sens h1.or{font-family:Ale,sans-serif;font-weight:800;font-size:30px}h1.scr{font-size:clamp(32px,9vw,40px)}.acc h1.scr,.jx h1.scr,.rgl h1.scr,.tt h1.scr{font-size:clamp(30px,calc(var(--u)*4.4),76px)}.rgl h1.scr{font-size:clamp(36px,calc(var(--u)*5.6),104px)}
+#top nav{grid-template-columns:repeat(3,1fr)}
