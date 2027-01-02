@@ -17,4 +17,4 @@ for(let i=0;i<2&&!JB.p;i++)try{JB.p=await JB.rpc('jb_jeu',{t:JB.t})}catch(e){if(
 if(!JB.p)JB.p=garde;if(!JB.p)return dit('Pas de connexion. Vérifiez Internet.','<button class="go" onclick="location.reload()">Réessayer</button>');
 g('jbjeu',JB.t);g('jbpack',JSON.stringify({t:JB.t,p:JB.p}));
 ESSAI={...JB.p.contenu};if(JB.p.perso.length)ESSAI.perso=JB.p.perso.map(x=>({...x,r:x.par?`Question de ${x.par}`:''}));if(JB.p.formule==='petite')JB.max=8;
-const s=document.createElement('script');s.src='app.js?v=0102201853';s.onload=()=>{document.getElementById('etat').remove();document.getElementById('entrer').hidden=false};document.body.append(s)})();
+const s=document.createElement('script');s.src='app.js?v=0102210145';s.onload=()=>{document.getElementById('etat').remove();document.getElementById('entrer').hidden=false};document.body.append(s)})();
